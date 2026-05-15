@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedactaDocente IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue-deep: #0d2b6e; --blue-mid: #1a4db8; --blue-light: #2d6de8;
+    --cyan: #00c2e0; --gold: #f0a500; --white: #ffffff;
+    --gray-light: #f4f6fb; --gray-mid: #e2e8f0; --gray-text: #64748b;
+    --dark: #0f172a; --success: #10b981;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--white); color: var(--dark); line-height: 1.6; }
+
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(13,43,110,0.96); backdrop-filter: blur(12px);
+    padding: 14px 40px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--white); display: flex; align-items: center; gap: 10px; }
+  .nav-logo span { color: var(--cyan); }
+  .nav-badge { background: rgba(0,194,224,0.15); color: var(--cyan); font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(0,194,224,0.3); }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--cyan); }
+
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d2b6e 0%, #1a4db8 50%, #0a1e4a 100%);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 100px 24px 60px; position: relative; overflow: hidden;
+  }
+  #hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0,194,224,0.12) 0%, transparent 70%); }
+  .hero-grid { position: absolute; inset: 0; opacity: 0.04; background-image: linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px); background-size: 40px 40px; }
+  .hero-content { position: relative; max-width: 820px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,194,224,0.12); border: 1px solid rgba(0,194,224,0.35); color: var(--cyan); font-size: 0.8rem; font-weight: 600; padding: 6px 18px; border-radius: 30px; margin-bottom: 28px; letter-spacing: 0.5px; }
+  .hero-tag::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 900; color: var(--white); line-height: 1.1; margin-bottom: 16px; letter-spacing: -1px; }
+  h1 span { color: var(--cyan); }
+  .hero-sub { font-size: clamp(0.95rem, 2vw, 1.15rem); color: rgba(255,255,255,0.7); max-width: 620px; margin: 0 auto 16px; }
+  .hero-phrase { font-size: clamp(1rem, 2.2vw, 1.25rem); color: var(--white); font-weight: 600; margin-bottom: 40px; border-left: 3px solid var(--gold); padding-left: 16px; text-align: left; display: inline-block; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, var(--cyan), #0098b0); color: var(--white); font-size: 1rem; font-weight: 700; padding: 16px 36px; border-radius: 50px; border: none; cursor: pointer; text-decoration: none; transition: transform .2s, box-shadow .2s; box-shadow: 0 8px 30px rgba(0,194,224,0.4); }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(0,194,224,0.5); }
+  .hero-stats { display: flex; justify-content: center; gap: 48px; margin-top: 64px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 2rem; font-weight: 900; color: var(--cyan); }
+  .stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+  section { padding: 80px 24px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag { display: inline-block; background: rgba(45,109,232,0.1); color: var(--blue-mid); font-size: 0.75rem; font-weight: 700; padding: 4px 14px; border-radius: 20px; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; color: var(--blue-deep); margin-bottom: 14px; line-height: 1.2; }
+  .lead { font-size: 1.05rem; color: var(--gray-text); max-width: 640px; margin-bottom: 48px; }
+
+  #problema { background: var(--gray-light); }
+  .problem-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .problem-card { background: var(--white); border-radius: 16px; padding: 32px 28px; box-shadow: 0 4px 20px rgba(13,43,110,0.08); border-top: 4px solid transparent; transition: transform .25s, box-shadow .25s; }
+  .problem-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(13,43,110,0.13); }
+  .problem-card.red { border-top-color: #ef4444; }
+  .problem-card.amber { border-top-color: var(--gold); }
+  .problem-card.blue { border-top-color: var(--blue-light); }
+  .card-icon { font-size: 2.4rem; margin-bottom: 16px; }
+  .card-title { font-size: 1.05rem; font-weight: 700; color: var(--blue-deep); margin-bottom: 10px; }
+  .card-text { font-size: 0.9rem; color: var(--gray-text); line-height: 1.65; }
+
+  #herramienta { background: linear-gradient(180deg, #fff 0%, #f0f4ff 100%); }
+  .tool-wrapper { background: var(--white); border-radius: 24px; box-shadow: 0 20px 60px rgba(13,43,110,0.12); overflow: hidden; border: 1px solid var(--gray-mid); }
+  .tool-header { background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid)); padding: 28px 36px; display: flex; align-items: center; gap: 16px; }
+  .tool-header-icon { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+  .tool-header h3 { font-size: 1.3rem; font-weight: 800; color: var(--white); }
+  .tool-header p { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .tool-body { padding: 36px; }
+  .input-label { font-size: 0.85rem; font-weight: 600; color: var(--blue-deep); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .input-label span { background: rgba(45,109,232,0.1); color: var(--blue-mid); font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; }
+  textarea { width: 100%; min-height: 120px; padding: 16px; border: 2px solid var(--gray-mid); border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 0.95rem; color: var(--dark); resize: vertical; transition: border-color .2s, box-shadow .2s; outline: none; background: var(--gray-light); }
+  textarea:focus { border-color: var(--blue-light); box-shadow: 0 0 0 4px rgba(45,109,232,0.1); background: #fff; }
+  .char-count { font-size: 0.75rem; color: var(--gray-text); text-align: right; margin-top: 6px; }
+  .btn-transform { width: 100%; margin-top: 20px; padding: 16px; background: linear-gradient(135deg, var(--blue-mid), var(--blue-deep)); color: var(--white); font-size: 1rem; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; transition: opacity .2s, transform .2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-transform:hover { opacity: 0.92; transform: translateY(-2px); }
+  .btn-transform:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .processing { display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; color: var(--blue-mid); font-size: 0.9rem; font-weight: 500; }
+  .processing.show { display: flex; }
+  .spinner { width: 20px; height: 20px; border: 3px solid var(--gray-mid); border-top-color: var(--blue-mid); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .result-box { margin-top: 28px; padding: 24px; background: linear-gradient(135deg, #f0fdf4, #ecfdf5); border: 2px solid #bbf7d0; border-radius: 14px; display: none; animation: fadeIn .5s ease; }
+  .result-box.show { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .result-label { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+  .result-text { font-size: 0.97rem; color: #1e3a2f; line-height: 1.75; }
+  .result-actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .btn-copy, .btn-clear { padding: 8px 18px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+  .btn-copy { background: var(--success); color: white; }
+  .btn-copy:hover { background: #059669; }
+  .btn-clear { background: var(--gray-mid); color: var(--gray-text); }
+  .btn-clear:hover { background: #cbd5e1; }
+
+  .error-box { margin-top: 20px; padding: 16px 20px; background: #fef2f2; border: 2px solid #fecaca; border-radius: 12px; color: #b91c1c; font-size: 0.88rem; display: none; }
+  .error-box.show { display: block; }
+
+  #recomendaciones { background: var(--gray-light); }
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+  .rec-card { background: var(--white); border-radius: 16px; padding: 28px 24px; box-shadow: 0 4px 16px rgba(13,43,110,0.07); text-align: center; transition: transform .25s; border-bottom: 3px solid var(--blue-mid); }
+  .rec-card:hover { transform: translateY(-5px); }
+  .rec-icon { width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(135deg, #e0eaff, #c7d9ff); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 18px; }
+  .rec-title { font-size: 1rem; font-weight: 700; color: var(--blue-deep); margin-bottom: 8px; }
+  .rec-text { font-size: 0.85rem; color: var(--gray-text); line-height: 1.6; }
+
+  footer { background: var(--dark); color: rgba(255,255,255,0.65); padding: 48px 24px; text-align: center; }
+  .footer-logo { font-size: 1.4rem; font-weight: 900; color: var(--white); margin-bottom: 6px; }
+  .footer-logo span { color: var(--cyan); }
+  .footer-div { width: 48px; height: 2px; background: var(--cyan); margin: 18px auto; }
+  .footer-line { font-size: 0.88rem; line-height: 1.9; }
+  .footer-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); padding: 6px 16px; border-radius: 20px; font-size: 0.78rem; margin-top: 18px; color: rgba(255,255,255,0.5); }
+
+  @media(max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .hero-stats { gap: 28px; }
+    .tool-body { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">📝 Redacta<span>Docente</span> IA</div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <span class="nav-badge">IA Activa</span>
+    <div class="nav-links">
+      <a href="#problema">Problema</a>
+      <a href="#herramienta">Herramienta</a>
+      <a href="#recomendaciones">Guías</a>
+    </div>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Inteligencia Artificial Aplicada a la Educación</div>
+    <h1>Redacta<span>Docente</span> IA</h1>
+    <p class="hero-sub">Asistente inteligente para la redacción objetiva, pedagógica y jurídicamente prudente de observaciones escolares</p>
+    <div style="display:flex;justify-content:center">
+      <p class="hero-phrase">"Transformando observaciones escolares en redacciones más seguras, objetivas y pedagógicas."</p>
+    </div>
+    <button onclick="document.getElementById('herramienta').scrollIntoView({behavior:'smooth'})" class="btn-primary">🚀 Probar herramienta</button>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">IA</div><div class="stat-label">Inteligencia artificial real</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Lenguaje pedagógico</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Tipos de observaciones</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="problema">
+  <div class="container">
+    <span class="section-tag">El Problema</span>
+    <h2>Un riesgo que los docentes no siempre ven</h2>
+    <p class="lead">Las observaciones escritas con lenguaje inadecuado pueden generar consecuencias legales, institucionales y pedagógicas graves.</p>
+    <div class="problem-cards">
+      <div class="problem-card red">
+        <div class="card-icon">⚖️</div>
+        <div class="card-title">Riesgo jurídico</div>
+        <div class="card-text">Las observaciones con lenguaje acusatorio pueden derivar en demandas, tutelas o procesos disciplinarios contra el docente o la institución.</div>
+      </div>
+      <div class="problem-card amber">
+        <div class="card-icon">📋</div>
+        <div class="card-title">Lenguaje subjetivo</div>
+        <div class="card-text">Frases como "robó", "agredió" o "es un problema" implican juicios de valor que desconocen el debido proceso y vulneran los derechos del estudiante.</div>
+      </div>
+      <div class="problem-card blue">
+        <div class="card-icon">🏫</div>
+        <div class="card-title">Impacto institucional</div>
+        <div class="card-text">Una mala redacción genera conflictos con familias, afecta la convivencia escolar y deteriora la imagen profesional del docente.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="herramienta">
+  <div class="container">
+    <span class="section-tag">Herramienta Interactiva</span>
+    <h2>Transforma tu observación ahora</h2>
+    <p class="lead">Escribe cualquier observación tal como la redactarías normalmente. La IA la transformará en una versión objetiva, pedagógica y legalmente prudente.</p>
+    <div class="tool-wrapper">
+      <div class="tool-header">
+        <div class="tool-header-icon">🤖</div>
+        <div>
+          <h3>Motor de Transformación Pedagógica</h3>
+          <p>Powered by Claude AI · Análisis semántico · Redacción institucional</p>
+        </div>
+      </div>
+      <div class="tool-body">
+        <div class="input-label">Observación original <span>Paso 1 de 2</span></div>
+        <textarea id="inputObs" placeholder="Ejemplo: El estudiante golpeó a otro niño con un palo y le sacó sangre durante el recreo." oninput="updateCount()"></textarea>
+        <div class="char-count"><span id="charCount">0</span> caracteres</div>
+        <button class="btn-transform" id="btnTransform" onclick="transformar()">
+          ✨ Transformar redacción
+        </button>
+        <div class="processing" id="processing">
+          <div class="spinner"></div>
+          <span>Procesando con IA pedagógica…</span>
+        </div>
+        <div class="error-box" id="errorBox">
+          ⚠️ Ocurrió un error al procesar la observación. Por favor intenta nuevamente.
+        </div>
+        <div class="result-box" id="resultBox">
+          <div class="result-label">✅ Redacción transformada — Versión pedagógica e institucional</div>
+          <div class="result-text" id="resultText"></div>
+          <div class="result-actions">
+            <button class="btn-copy" onclick="copiar()">📋 Copiar texto</button>
+            <button class="btn-clear" onclick="limpiar()">🗑 Nueva observación</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recomendaciones">
+  <div class="container">
+    <span class="section-tag">Guía Docente</span>
+    <h2>Principios para una redacción segura</h2>
+    <p class="lead">Aplica estas recomendaciones al documentar cualquier situación escolar.</p>
+    <div class="rec-grid">
+      <div class="rec-card">
+        <div class="rec-icon">🚫</div>
+        <div class="rec-title">Evite acusaciones directas</div>
+        <div class="rec-text">No escriba "El estudiante robó" o "es agresivo". Use términos como "se reporta una presunta situación" o "se observó una interacción que requiere seguimiento".</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-icon">👁️</div>
+        <div class="rec-title">Describa hechos observables</div>
+        <div class="rec-text">Registre únicamente lo que presenció directamente. Evite interpretaciones, suposiciones o calificaciones de carácter moral o personal.</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-icon">💬</div>
+        <div class="rec-title">Use lenguaje neutral</div>
+        <div class="rec-text">Prefiera términos descriptivos y técnicos. "Interacción física no autorizada" es más adecuado que "pelea" o "golpiza" desde el punto de vista institucional.</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-icon">📂</div>
+        <div class="rec-title">Remita al debido proceso</div>
+        <div class="rec-text">Toda situación grave debe escalarse a coordinación conforme al manual de convivencia. El docente documenta, no sanciona.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">📝 Redacta<span>Docente</span> IA</div>
+  <div class="footer-div"></div>
+  <div class="footer-line">
+    Prototipo académico desarrollado para el <strong style="color:#fff">Máster en Inteligencia Artificial Aplicada a la Educación</strong><br>
+    Diseño y Desarrollo de Contenidos Educativos con IA
+  </div>
+  <div style="font-size:0.9rem;color:rgba(255,255,255,0.5);margin-top:14px;">Creado por <strong style="color:var(--cyan)">Víctor Parra</strong></div>
+  <div class="footer-badge">🎓 Proyecto académico · Sin fines comerciales · 2026</div>
+</footer>
+
+<script>
+  const SYSTEM_PROMPT = `Eres un asistente de inteligencia artificial especializado en redacción pedagógica institucional para entornos escolares.
+Tu función es transformar observaciones escolares informales, subjetivas o acusatorias en redacciones objetivas, neutrales y profesionalmente adecuadas para registros institucionales.
+
+OBJETIVO: Convertir cualquier observación escolar en un texto:
+- Objetivo (basado únicamente en hechos observables o reportados)
+- Pedagógico (enfocado en el acompañamiento educativo)
+- Institucional (apto para observador o informe escolar)
+- Jurídicamente prudente (sin acusaciones ni juicios de valor)
+
+REGLAS OBLIGATORIAS:
+1. No uses palabras como: "robó", "agredió", "es agresivo", "es violento", "es problemático".
+2. No emitas juicios de valor ni diagnósticos psicológicos o de conducta.
+3. No asumas intenciones del estudiante.
+4. Describe los hechos de forma neutral y verificable.
+5. Si hay situaciones graves (violencia, lesiones, sangre, amenazas), redáctalas de forma institucional y remítelas a coordinación o protocolo escolar.
+6. Protege siempre el debido proceso del estudiante.
+7. Mantén un tono formal, técnico y educativo.
+
+FORMATO DE SALIDA:
+- Responde SOLO con un párrafo.
+- No incluyas títulos, explicaciones ni comentarios adicionales.
+- No incluyas recomendaciones al docente.
+- Solo entrega la redacción final transformada.`;
+
+  function updateCount() {
+    document.getElementById('charCount').textContent = document.getElementById('inputObs').value.length;
+  }
+
+  async function transformar() {
+    const input = document.getElementById('inputObs').value.trim();
+    const btn = document.getElementById('btnTransform');
+    const proc = document.getElementById('processing');
+    const resultBox = document.getElementById('resultBox');
+    const errorBox = document.getElementById('errorBox');
+
+    if (!input) {
+      document.getElementById('inputObs').style.borderColor = '#ef4444';
+      setTimeout(() => document.getElementById('inputObs').style.borderColor = '', 1200);
+      return;
+    }
+
+    // Reset UI
+    resultBox.classList.remove('show');
+    errorBox.classList.remove('show');
+    btn.disabled = true;
+    proc.classList.add('show');
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: 'user', content: input }]
+        })
+      });
+
+      const data = await response.json();
+      const text = data.content?.map(b => b.text || '').join('').trim();
+
+      if (!text) throw new Error('Respuesta vacía');
+
+      document.getElementById('resultText').textContent = text;
+      resultBox.classList.add('show');
+    } catch (err) {
+      errorBox.classList.add('show');
+      console.error(err);
+    } finally {
+      proc.classList.remove('show');
+      btn.disabled = false;
+    }
+  }
+
+  function copiar() {
+    const t = document.getElementById('resultText').textContent;
+    navigator.clipboard.writeText(t).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      btn.textContent = '✅ Copiado';
+      setTimeout(() => btn.textContent = '📋 Copiar texto', 2000);
+    });
+  }
+
+  function limpiar() {
+    document.getElementById('inputObs').value = '';
+    document.getElementById('charCount').textContent = '0';
+    document.getElementById('resultBox').classList.remove('show');
+    document.getElementById('errorBox').classList.remove('show');
+    document.getElementById('inputObs').focus();
+  }
+</script>
+</body>
+</html>
